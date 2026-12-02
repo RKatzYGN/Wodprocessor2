@@ -4,7 +4,7 @@ import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   FolderOpen, Check, Palette, Highlighter, Clock, LogOut, Key, Mail,
   FileCode, PanelTop, PanelBottom, List, HardDrive, BookOpen, Upload,
-  X, Columns, Maximize2, Shield, User
+  X, Columns, Maximize2, Shield, User, Undo
 } from 'lucide-react';
 import mammoth from 'mammoth';
 import { initializeApp } from 'firebase/app';
@@ -290,6 +290,9 @@ export default function App() {
   const deleteDocument = async (docId, e) => {
     e.stopPropagation();
     if (!user || !db) return;
+    if (!window.confirm("Are you sure you want to delete this document? This action cannot be undone.")) {
+      return;
+    }
     try {
       await deleteDoc(doc(db, 'users', user.uid, 'documents', docId));
       if (currentDocId === docId) setCurrentDocId(null);
@@ -1029,14 +1032,14 @@ export default function App() {
 
       {/* Main Workspace (With Resizable Split Screen) */}
       <div className="main-workspace flex flex-1 overflow-hidden relative">
-        {/* Document Sidebar */}
+{/* Document Sidebar */}
         <aside className={`no-print flex flex-col border-r border-slate-200 bg-white transition-all duration-300 ${isSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'}`}>
-          <div className="p-3">
-            <button onClick={createNewDocument} className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 mb-3">
+          <div className="flex h-full flex-col p-3 overflow-hidden">
+            <button onClick={createNewDocument} className="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 mb-3">
               <Plus className="h-4 w-4" /> New Document
             </button>
-            <div className="text-xs font-bold uppercase text-slate-400 mb-2">My Documents ({documents.length})</div>
-            <div className="space-y-1">
+            <div className="shrink-0 text-xs font-bold uppercase text-slate-400 mb-2">My Documents ({documents.length})</div>
+            <div className="flex-1 overflow-y-auto space-y-1 pr-1">
               {documents.map((docItem) => (
                 <div
                   key={docItem.id}
@@ -1115,8 +1118,18 @@ export default function App() {
           className="main-content flex flex-1 flex-col overflow-hidden bg-slate-200 print:hidden"
           style={activeReferenceDoc ? { width: `${100 - splitWidth}%` } : { width: '100%' }}
         >
-          {/* Formatting Toolbar */}
+        {/* Formatting Toolbar */}
           <div className="toolbar-container no-print flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-white px-4 py-2 shadow-sm z-10">
+            <button 
+              onClick={() => executeCommand('undo')} 
+              className="p-1.5 rounded hover:bg-slate-100 text-slate-700" 
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo className="h-4 w-4" />
+            </button>
+
+            <div className="h-5 w-[1px] bg-slate-200 mx-1" />
+
             <select value={fontFamily} onChange={(e) => applyFontFamily(e.target.value)} className="h-8 rounded border border-slate-200 bg-slate-50 px-2 text-xs font-medium text-slate-700">
               <option value="Arial">Arial</option>
               <option value="Times New Roman">Times New Roman</option>
