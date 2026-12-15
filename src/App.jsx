@@ -115,7 +115,7 @@ const createDefaultSlide = (index = 1) => ({
       y: 170,
       width: 600,
       height: 180,
-      text: 'Click to edit text or drag anywhere on the slide.',
+      text: 'Click to edit text, or grab the Move tab above to drag anywhere.',
       fontSize: 18,
       color: '#475569',
       bold: false,
@@ -306,7 +306,26 @@ export default function App() {
         return updated;
       });
     };
-    // Arrow-key nudging for selected slide elements
+
+    const handleSlideDragUp = () => {
+      if (draggingElement) {
+        setDraggingElement(null);
+        triggerAutoSave();
+      }
+    };
+
+    if (draggingElement) {
+      window.addEventListener('mousemove', handleSlideDragMove);
+      window.addEventListener('mouseup', handleSlideDragUp);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleSlideDragMove);
+      window.removeEventListener('mouseup', handleSlideDragUp);
+    };
+  }, [draggingElement, activeSlideIndex]);
+
+  // 7. Arrow-Key Nudging for Selected Slide Elements
   useEffect(() => {
     if (docType !== 'slides' || !selectedElementId || isPresenting) return;
     const handleArrowNudge = (e) => {
@@ -338,25 +357,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleArrowNudge);
   }, [docType, selectedElementId, activeSlideIndex, isPresenting]);
 
-    const handleSlideDragUp = () => {
-      if (draggingElement) {
-        setDraggingElement(null);
-        triggerAutoSave();
-      }
-    };
-
-    if (draggingElement) {
-      window.addEventListener('mousemove', handleSlideDragMove);
-      window.addEventListener('mouseup', handleSlideDragUp);
-    }
-
-    return () => {
-      window.removeEventListener('mousemove', handleSlideDragMove);
-      window.removeEventListener('mouseup', handleSlideDragUp);
-    };
-  }, [draggingElement, activeSlideIndex]);
-
-  // 7. Presentation Keyboard Navigation
+  // 8. Presentation Keyboard Navigation
   useEffect(() => {
     if (!isPresenting) return;
     const handleKey = (e) => {
@@ -1026,7 +1027,6 @@ export default function App() {
   const filteredOpenMoji = openMojiCatalog
     .filter((item) => {
       if (!searchQuery) {
-        // Show popular educational categories by default before typing
         return ['animals-nature', 'objects', 'travel-places', 'food-drink', 'activities'].includes(item.group);
       }
       const annotation = (item.annotation || '').toLowerCase();
@@ -1034,7 +1034,7 @@ export default function App() {
       const openmojiTags = (item.openmoji_tags || '').toLowerCase();
       return annotation.includes(searchQuery) || tags.includes(searchQuery) || openmojiTags.includes(searchQuery);
     })
-    .slice(0, 60); // Render top 60 matches for snappy performance
+    .slice(0, 60);
 
   if (authLoading) {
     return (
@@ -1593,7 +1593,7 @@ export default function App() {
                     style={{ backgroundColor: currentSlide?.background || '#ffffff' }}
                     onClick={(e) => e.stopPropagation()}
                   >
-              {currentSlide?.elements?.map((el) => {
+                    {currentSlide?.elements?.map((el) => {
                       const isSelected = el.id === selectedElementId;
                       const startDrag = (e) => {
                         e.stopPropagation();
@@ -1630,7 +1630,7 @@ export default function App() {
                             isSelected ? 'ring-2 ring-amber-500 bg-amber-50/10' : 'hover:ring-1 hover:ring-slate-300'
                           }`}
                         >
-                          {/* Dedicated Drag Handle Pill (Appears on Hover or Selection) */}
+                          {/* Dedicated Move Handle Pill */}
                           <div
                             onMouseDown={startDrag}
                             title="Drag to move"
@@ -1897,7 +1897,6 @@ export default function App() {
                 </div>
               ) : (
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                  {/* Built-in Classroom Highlights */}
                   {filteredLocalClipart.map((item) => (
                     <button
                       key={item.id}
@@ -1909,7 +1908,6 @@ export default function App() {
                     </button>
                   ))}
 
-                  {/* OpenMoji 4,000+ Searchable SVGs */}
                   {filteredOpenMoji.map((item) => (
                     <button
                       key={item.hexcode}
