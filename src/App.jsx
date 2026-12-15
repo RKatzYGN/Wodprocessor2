@@ -50,7 +50,7 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 
 // ----------------------------------------------------------------------
-// Searchable Cartoon Clipart Library (Built-in SVGs)
+// Instant Built-in Classroom Clipart (Offline Fallback & Quick Picks)
 // ----------------------------------------------------------------------
 const CARTOON_CLIPART = [
   {
@@ -78,12 +78,6 @@ const CARTOON_CLIPART = [
     svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 28 Q32 22 50 32 L50 78 Q32 68 12 74 Z" fill="#FEF08A" stroke="#854D0E" stroke-width="3"/><path d="M88 28 Q68 22 50 32 L50 78 Q68 68 88 74 Z" fill="#FEF9C3" stroke="#854D0E" stroke-width="3"/><line x1="22" y1="42" x2="42" y2="45" stroke="#A16207" stroke-width="2"/><line x1="22" y1="54" x2="42" y2="57" stroke="#A16207" stroke-width="2"/><line x1="58" y1="45" x2="78" y2="42" stroke="#A16207" stroke-width="2"/><line x1="58" y1="57" x2="78" y2="54" stroke="#A16207" stroke-width="2"/></svg>`
   },
   {
-    id: 'apple',
-    name: 'Red Apple',
-    tags: 'apple fruit school teacher food healthy red',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 32 C32 24 18 38 22 60 C25 78 40 86 50 82 C60 86 75 78 78 60 C82 38 68 24 50 32 Z" fill="#EF4444" stroke="#991B1B" stroke-width="3"/><path d="M50 32 Q50 16 58 14" stroke="#78350F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M51 24 Q68 14 72 26 Q60 32 51 24 Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/></svg>`
-  },
-  {
     id: 'flask',
     name: 'Science Flask',
     tags: 'science chemistry lab flask experiment potion',
@@ -93,37 +87,7 @@ const CARTOON_CLIPART = [
     id: 'cat',
     name: 'Cute Cat',
     tags: 'cat animal pet kitten cute mammal',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="22,42 26,16 44,32" fill="#FDBA74" stroke="#9A3412" stroke-width="3"/><polygon points="78,42 74,16 56,32" fill="#FDBA74" stroke="#9A3412" stroke-width="3"/><circle cx="50" cy="56" r="30" fill="#FED7AA" stroke="#9A3412" stroke-width="3"/><circle cx="39" cy="52" r="4" fill="#1E293B"/><circle cx="61" cy="52" r="4" fill="#1E293B"/><polygon points="46,60 54,60 50,65" fill="#F43F5E"/><path d="M42 68 Q50 74 50 65 Q50 74 58 68" stroke="#1E293B" stroke-width="2.5" fill="none"/><line x1="16" y1="58" x2="32" y2="60" stroke="#9A3412" stroke-width="2"/><line x1="68" y1="60" x2="84" y2="58" stroke="#9A3412" stroke-width="2"/></svg>`
-  },
-  {
-    id: 'tree',
-    name: 'Green Tree',
-    tags: 'tree forest nature plant environment wood leaves',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="42" y="58" width="16" height="30" rx="2" fill="#92400E" stroke="#451A03" stroke-width="3"/><circle cx="50" cy="36" r="22" fill="#22C55E" stroke="#15803D" stroke-width="3"/><circle cx="34" cy="48" r="16" fill="#4ADE80" stroke="#15803D" stroke-width="3"/><circle cx="66" cy="48" r="16" fill="#4ADE80" stroke="#15803D" stroke-width="3"/></svg>`
-  },
-  {
-    id: 'lightbulb',
-    name: 'Idea Bulb',
-    tags: 'idea lightbulb light electricity brain think',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M34 56 C24 46 26 24 50 24 C74 24 76 46 66 56 C61 61 60 68 60 72 L40 72 C40 68 39 61 34 56 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="3"/><rect x="41" y="72" width="18" height="12" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2"/><line x1="50" y1="8" x2="50" y2="16" stroke="#EAB308" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="22" x2="26" y2="27" stroke="#EAB308" stroke-width="3" stroke-linecap="round"/><line x1="80" y1="22" x2="74" y2="27" stroke="#EAB308" stroke-width="3" stroke-linecap="round"/></svg>`
-  },
-  {
-    id: 'star',
-    name: 'Gold Star',
-    tags: 'star award gold space night shape',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,10 62,36 90,40 70,60 75,88 50,74 25,88 30,60 10,40 38,36" fill="#FACC15" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/></svg>`
-  },
-  {
-    id: 'pencil',
-    name: 'Yellow Pencil',
-    tags: 'pencil write draw school art tool',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(45 50 50)"><rect x="42" y="18" width="16" height="54" fill="#FACC15" stroke="#854D0E" stroke-width="3"/><polygon points="42,72 58,72 50,88" fill="#FDE68A" stroke="#854D0E" stroke-width="3"/><polygon points="47,82 53,82 50,88" fill="#1E293B"/><rect x="42" y="12" width="16" height="8" rx="2" fill="#F472B6" stroke="#854D0E" stroke-width="3"/></g></svg>`
-  },
-  {
-    id: 'castle',
-    name: 'History Castle',
-    tags: 'castle history medieval building kingdom tower',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="42" width="56" height="44" fill="#CBD5E1" stroke="#334155" stroke-width="3"/><rect x="18" y="28" width="16" height="58" fill="#94A3B8" stroke="#334155" stroke-width="3"/><rect x="66" y="28" width="16" height="58" fill="#94A3B8" stroke="#334155" stroke-width="3"/><path d="M42 86 L42 64 A8 8 0 0 1 58 64 L58 86 Z" fill="#78350F" stroke="#334155" stroke-width="3"/><polygon points="16,28 26,14 36,28" fill="#EF4444" stroke="#334155" stroke-width="2"/><polygon points="64,28 74,14 84,28" fill="#EF4444" stroke="#334155" stroke-width="2"/></svg>`
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="22,42 26,16 44,32" fill="#FDBA74" stroke="#9A3412" stroke-width="3"/><polygon points="78,42 74,16 56,32" fill="#FDBA74" stroke="#9A3412" stroke-width="3"/><circle cx="50" cy="56" r="30" fill="#FED7AA" stroke="#9A3412" stroke-width="3"/><circle cx="39" cy="52" r="4" fill="#1E293B"/><circle cx="61" cy="52" r="4" fill="#1E293B"/><polygon points="46,60 54,60 50,65" fill="#F43F5E"/><path d="M42 68 Q50 74 50 65 Q50 74 58 68" stroke="#1E293B" stroke-width="2.5" fill="none"/></svg>`
   }
 ];
 
@@ -205,13 +169,15 @@ export default function App() {
   const [charCount, setCharCount] = useState(0);
   const [pageCount, setPageCount] = useState(1);
 
-  // Slideshow Editor State
+  // Slideshow Editor & OpenMoji Clipart State
   const [slides, setSlides] = useState([createDefaultSlide(1)]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [selectedElementId, setSelectedElementId] = useState(null);
   const [draggingElement, setDraggingElement] = useState(null);
   const [isClipartModalOpen, setIsClipartModalOpen] = useState(false);
   const [clipartSearch, setClipartSearch] = useState('');
+  const [openMojiCatalog, setOpenMojiCatalog] = useState([]);
+  const [isLoadingOpenMoji, setIsLoadingOpenMoji] = useState(false);
   const [isPresenting, setIsPresenting] = useState(false);
 
   // Reference Documents & Resizable Split-Screen State
@@ -274,7 +240,24 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // 4. Draggable Split-Screen Mouse Events
+  // 4. Load OpenMoji 4,000+ Cartoon Catalog when Clipart Modal Opens
+  useEffect(() => {
+    if (!isClipartModalOpen || openMojiCatalog.length > 0) return;
+    setIsLoadingOpenMoji(true);
+    fetch('https://cdn.jsdelivr.net/npm/openmoji@15.0.0/data/openmoji.json')
+      .then((res) => res.json())
+      .then((data) => {
+        const clean = data.filter((item) => !item.skintone && item.hexcode && item.annotation);
+        setOpenMojiCatalog(clean);
+        setIsLoadingOpenMoji(false);
+      })
+      .catch((err) => {
+        console.warn('OpenMoji catalog load failed:', err);
+        setIsLoadingOpenMoji(false);
+      });
+  }, [isClipartModalOpen, openMojiCatalog.length]);
+
+  // 5. Draggable Split-Screen Mouse Events
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!isDraggingSplit) return;
@@ -299,7 +282,7 @@ export default function App() {
     };
   }, [isDraggingSplit]);
 
-  // 5. Slide Element Dragging Handler
+  // 6. Slide Element Dragging Handler
   useEffect(() => {
     const handleSlideDragMove = (e) => {
       if (!draggingElement || !slideCanvasRef.current) return;
@@ -342,7 +325,7 @@ export default function App() {
     };
   }, [draggingElement, activeSlideIndex]);
 
-  // 6. Presentation Keyboard Navigation
+  // 7. Presentation Keyboard Navigation
   useEffect(() => {
     if (!isPresenting) return;
     const handleKey = (e) => {
@@ -406,7 +389,7 @@ export default function App() {
     }
   };
 
-  // Load & Create Projects (Documents or Slideshows)
+  // Load & Create Projects
   const loadDocument = (docItem) => {
     setCurrentDocId(docItem.id);
     const type = docItem.docType || 'doc';
@@ -716,6 +699,27 @@ export default function App() {
     triggerAutoSave({ slides: nextSlides });
   };
 
+  const addOpenMojiToSlide = (emojiItem) => {
+    const url = `https://cdn.jsdelivr.net/npm/openmoji@15.0.0/color/svg/${emojiItem.hexcode}.svg`;
+    const newEl = {
+      id: 'img_' + Date.now(),
+      type: 'image',
+      x: 320,
+      y: 140,
+      width: 140,
+      height: 140,
+      imageUrl: url,
+      name: emojiItem.annotation
+    };
+    const nextSlides = slides.map((s, idx) =>
+      idx === activeSlideIndex ? { ...s, elements: [...s.elements, newEl] } : s
+    );
+    setSlides(nextSlides);
+    setSelectedElementId(newEl.id);
+    setIsClipartModalOpen(false);
+    triggerAutoSave({ slides: nextSlides });
+  };
+
   const updateSlideElement = (elId, patch) => {
     const nextSlides = slides.map((s, idx) => {
       if (idx !== activeSlideIndex) return s;
@@ -750,7 +754,7 @@ export default function App() {
     triggerAutoSave({ slides: nextSlides });
   };
 
-  // Teacher Reference PDF Upload (Firebase Storage)
+  // Teacher Reference PDF Upload
   const handleTeacherUpload = async (e) => {
     e.preventDefault();
     if (!uploadFile || !uploadTitle || !uploadAssignment) {
@@ -980,11 +984,26 @@ export default function App() {
 
   const currentSlide = slides[activeSlideIndex] || slides[0];
   const selectedElement = currentSlide?.elements?.find((el) => el.id === selectedElementId) || null;
-  const filteredClipart = CARTOON_CLIPART.filter((item) => {
-    const q = clipartSearch.toLowerCase().trim();
-    if (!q) return true;
-    return item.name.toLowerCase().includes(q) || item.tags.includes(q);
+
+  // Combined Search: Local Built-in SVGs + OpenMoji 4,000+ Catalog
+  const searchQuery = clipartSearch.toLowerCase().trim();
+  const filteredLocalClipart = CARTOON_CLIPART.filter((item) => {
+    if (!searchQuery) return true;
+    return item.name.toLowerCase().includes(searchQuery) || item.tags.includes(searchQuery);
   });
+
+  const filteredOpenMoji = openMojiCatalog
+    .filter((item) => {
+      if (!searchQuery) {
+        // Show popular educational categories by default before typing
+        return ['animals-nature', 'objects', 'travel-places', 'food-drink', 'activities'].includes(item.group);
+      }
+      const annotation = (item.annotation || '').toLowerCase();
+      const tags = (item.tags || '').toLowerCase();
+      const openmojiTags = (item.openmoji_tags || '').toLowerCase();
+      return annotation.includes(searchQuery) || tags.includes(searchQuery) || openmojiTags.includes(searchQuery);
+    })
+    .slice(0, 60); // Render top 60 matches for snappy performance
 
   if (authLoading) {
     return (
@@ -1587,6 +1606,12 @@ export default function App() {
                               }}
                               className="h-full w-full resize-none bg-transparent p-2 focus:outline-none cursor-text"
                             />
+                          ) : el.imageUrl ? (
+                            <img
+                              src={el.imageUrl}
+                              alt={el.name || 'Cartoon illustration'}
+                              className="h-full w-full object-contain pointer-events-none"
+                            />
                           ) : (
                             <div
                               className="h-full w-full pointer-events-none"
@@ -1609,7 +1634,6 @@ export default function App() {
           ) : (
             /* ================= WORD PROCESSOR VIEW ================= */
             <>
-              {/* Word Processor Formatting Toolbar */}
               <div className="toolbar-container no-print flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-white px-4 py-2 shadow-sm z-10">
                 <button
                   onClick={() => executeCommand('undo')}
@@ -1689,7 +1713,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Paper Canvas Scroll Wrapper */}
               <div className="scroll-wrapper flex-1 overflow-y-auto bg-slate-200 py-8">
                 <div className="mx-auto bg-white rounded shadow-xl border border-slate-300 p-16 w-[816px] min-h-[1056px] h-auto flex flex-col justify-between">
                   {showHeader && (
@@ -1766,7 +1789,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Word Processor Status Bar */}
               <div className="status-bar no-print flex h-8 items-center justify-between border-t border-slate-200 bg-white px-4 text-xs font-semibold text-slate-500">
                 <div className="flex items-center gap-2">
                   <span>Word Processor Studio</span>
@@ -1787,14 +1809,14 @@ export default function App() {
         </div>
       </div>
 
-      {/* --- CARTOON CLIPART SEARCH MODAL --- */}
+      {/* --- EXPANDED OPENMOJI + BUILT-IN CARTOON CLIPART MODAL --- */}
       {isClipartModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 font-sans">
-          <div className="flex h-[75vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl overflow-hidden">
+          <div className="flex h-[80vh] w-full max-w-3xl flex-col rounded-xl bg-white shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div className="flex items-center gap-2">
                 <ImageIcon className="h-5 w-5 text-emerald-600" />
-                <h3 className="text-base font-bold text-slate-800">Cartoon Clipart Library</h3>
+                <h3 className="text-base font-bold text-slate-800">Cartoon Clipart Library (4,000+ Illustrations)</h3>
               </div>
               <button onClick={() => setIsClipartModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
                 <X className="h-5 w-5" />
@@ -1809,27 +1831,52 @@ export default function App() {
                   autoFocus
                   value={clipartSearch}
                   onChange={(e) => setClipartSearch(e.target.value)}
-                  placeholder="Search cartoons (e.g., rocket, earth, book, cat, science, castle)..."
+                  placeholder="Search thousands of cartoons (e.g., dinosaur, volcano, microscope, airplane, dog, pizza, castle)..."
                   className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6">
-              {filteredClipart.length === 0 ? (
+              {isLoadingOpenMoji && openMojiCatalog.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-xs text-slate-500">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent mb-2" />
+                  Loading cartoon illustration library...
+                </div>
+              ) : filteredLocalClipart.length === 0 && filteredOpenMoji.length === 0 ? (
                 <div className="py-12 text-center text-xs text-slate-400">
                   No cartoon images match "{clipartSearch}".
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
-                  {filteredClipart.map((item) => (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+                  {/* Built-in Classroom Highlights */}
+                  {filteredLocalClipart.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => addClipartToSlide(item)}
                       className="flex flex-col items-center rounded-xl border border-slate-200 p-3 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all"
                     >
-                      <div className="h-16 w-16 mb-2" dangerouslySetInnerHTML={{ __html: item.svg }} />
-                      <span className="text-xs font-semibold text-slate-700">{item.name}</span>
+                      <div className="h-14 w-14 mb-2" dangerouslySetInnerHTML={{ __html: item.svg }} />
+                      <span className="text-[11px] font-semibold text-slate-700 text-center line-clamp-1">{item.name}</span>
+                    </button>
+                  ))}
+
+                  {/* OpenMoji 4,000+ Searchable SVGs */}
+                  {filteredOpenMoji.map((item) => (
+                    <button
+                      key={item.hexcode}
+                      onClick={() => addOpenMojiToSlide(item)}
+                      className="flex flex-col items-center rounded-xl border border-slate-200 p-3 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all"
+                    >
+                      <img
+                        src={`https://cdn.jsdelivr.net/npm/openmoji@15.0.0/color/svg/${item.hexcode}.svg`}
+                        alt={item.annotation}
+                        loading="lazy"
+                        className="h-14 w-14 mb-2 object-contain"
+                      />
+                      <span className="text-[11px] font-semibold text-slate-700 text-center capitalize line-clamp-1">
+                        {item.annotation}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -1870,6 +1917,12 @@ export default function App() {
                   >
                     {el.text}
                   </div>
+                ) : el.imageUrl ? (
+                  <img
+                    src={el.imageUrl}
+                    alt={el.name || 'Cartoon illustration'}
+                    className="h-full w-full object-contain"
+                  />
                 ) : (
                   <div className="h-full w-full" dangerouslySetInnerHTML={{ __html: el.svg }} />
                 )}
