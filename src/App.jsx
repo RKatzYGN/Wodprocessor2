@@ -306,6 +306,37 @@ export default function App() {
         return updated;
       });
     };
+    // Arrow-key nudging for selected slide elements
+  useEffect(() => {
+    if (docType !== 'slides' || !selectedElementId || isPresenting) return;
+    const handleArrowNudge = (e) => {
+      if (document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'INPUT') return;
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 15 : 4;
+      setSlides((prev) => {
+        const next = prev.map((s, idx) => {
+          if (idx !== activeSlideIndex) return s;
+          return {
+            ...s,
+            elements: s.elements.map((el) => {
+              if (el.id !== selectedElementId) return el;
+              let { x, y } = el;
+              if (e.key === 'ArrowLeft') x = Math.max(0, x - step);
+              if (e.key === 'ArrowRight') x = Math.min(800 - el.width, x + step);
+              if (e.key === 'ArrowUp') y = Math.max(0, y - step);
+              if (e.key === 'ArrowDown') y = Math.min(450 - el.height, y + step);
+              return { ...el, x, y };
+            })
+          };
+        });
+        triggerAutoSave({ slides: next });
+        return next;
+      });
+    };
+    window.addEventListener('keydown', handleArrowNudge);
+    return () => window.removeEventListener('keydown', handleArrowNudge);
+  }, [docType, selectedElementId, activeSlideIndex, isPresenting]);
 
     const handleSlideDragUp = () => {
       if (draggingElement) {
@@ -1562,24 +1593,30 @@ export default function App() {
                     style={{ backgroundColor: currentSlide?.background || '#ffffff' }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {currentSlide?.elements?.map((el) => {
+              {currentSlide?.elements?.map((el) => {
                       const isSelected = el.id === selectedElementId;
+                      const startDrag = (e) => {
+                        e.stopPropagation();
+                        setSelectedElementId(el.id);
+                        const rect = slideCanvasRef.current.getBoundingClientRect();
+                        const scaleX = 800 / rect.width;
+                        const scaleY = 450 / rect.height;
+                        setDraggingElement({
+                          id: el.id,
+                          offsetX: (e.clientX - rect.left) * scaleX - el.x,
+                          offsetY: (e.clientY - rect.top) * scaleY - el.y,
+                          width: el.width,
+                          height: el.height
+                        });
+                      };
+
                       return (
                         <div
                           key={el.id}
                           onMouseDown={(e) => {
                             setSelectedElementId(el.id);
                             if (e.target.tagName !== 'TEXTAREA') {
-                              const rect = slideCanvasRef.current.getBoundingClientRect();
-                              const scaleX = 800 / rect.width;
-                              const scaleY = 450 / rect.height;
-                              setDraggingElement({
-                                id: el.id,
-                                offsetX: (e.clientX - rect.left) * scaleX - el.x,
-                                offsetY: (e.clientY - rect.top) * scaleY - el.y,
-                                width: el.width,
-                                height: el.height
-                              });
+                              startDrag(e);
                             }
                           }}
                           style={{
@@ -1589,10 +1626,21 @@ export default function App() {
                             width: `${el.width}px`,
                             height: `${el.height}px`
                           }}
-                          className={`cursor-move rounded transition-shadow ${
+                          className={`group rounded transition-shadow ${
                             isSelected ? 'ring-2 ring-amber-500 bg-amber-50/10' : 'hover:ring-1 hover:ring-slate-300'
                           }`}
                         >
+                          {/* Dedicated Drag Handle Pill (Appears on Hover or Selection) */}
+                          <div
+                            onMouseDown={startDrag}
+                            title="Drag to move"
+                            className={`absolute -top-6 left-0 flex items-center gap-1 rounded-t bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white shadow cursor-grab active:cursor-grabbing select-none transition-opacity ${
+                              isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                            }`}
+                          >
+                            <span>⋮⋮ Move</span>
+                          </div>
+
                           {el.type === 'text' ? (
                             <textarea
                               value={el.text}
@@ -1610,11 +1658,11 @@ export default function App() {
                             <img
                               src={el.imageUrl}
                               alt={el.name || 'Cartoon illustration'}
-                              className="h-full w-full object-contain pointer-events-none"
+                              className="h-full w-full object-contain pointer-events-none cursor-grab"
                             />
                           ) : (
                             <div
-                              className="h-full w-full pointer-events-none"
+                              className="h-full w-full pointer-events-none cursor-grab"
                               dangerouslySetInnerHTML={{ __html: el.svg }}
                             />
                           )}
