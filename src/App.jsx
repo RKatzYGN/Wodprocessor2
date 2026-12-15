@@ -115,7 +115,7 @@ const createDefaultSlide = (index = 1) => ({
       y: 170,
       width: 600,
       height: 180,
-      text: 'Click to edit text, or grab the Move tab above to drag anywhere.',
+      text: 'Click to edit text, grab Move to drag, or drag the corner dot to resize.',
       fontSize: 18,
       color: '#475569',
       bold: false,
@@ -174,6 +174,7 @@ export default function App() {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [selectedElementId, setSelectedElementId] = useState(null);
   const [draggingElement, setDraggingElement] = useState(null);
+  const [resizingElement, setResizingElement] = useState(null);
   const [isClipartModalOpen, setIsClipartModalOpen] = useState(false);
   const [clipartSearch, setClipartSearch] = useState('');
   const [openMojiCatalog, setOpenMojiCatalog] = useState([]);
@@ -282,7 +283,7 @@ export default function App() {
     };
   }, [isDraggingSplit]);
 
-  // 6. Slide Element Dragging Handler
+  // 6. Slide Element Drag-Move Handler
   useEffect(() => {
     const handleSlideDragMove = (e) => {
       if (!draggingElement || !slideCanvasRef.current) return;
@@ -325,7 +326,53 @@ export default function App() {
     };
   }, [draggingElement, activeSlideIndex]);
 
-  // 7. Arrow-Key Nudging for Selected Slide Elements
+  // 7. Slide Element Corner Drag-Resize Handler
+  useEffect(() => {
+    const handleResizeMove = (e) => {
+      if (!resizingElement || !slideCanvasRef.current) return;
+      const rect = slideCanvasRef.current.getBoundingClientRect();
+      const scaleX = 800 / rect.width;
+      const scaleY = 450 / rect.height;
+
+      const deltaX = (e.clientX - resizingElement.startX) * scaleX;
+      const deltaY = (e.clientY - resizingElement.startY) * scaleY;
+
+      const maxWidth = 800 - resizingElement.x;
+      const maxHeight = 450 - resizingElement.y;
+
+      const newWidth = Math.round(Math.max(60, Math.min(maxWidth, resizingElement.startWidth + deltaX)));
+      const newHeight = Math.round(Math.max(40, Math.min(maxHeight, resizingElement.startHeight + deltaY)));
+
+      setSlides((prev) => {
+        const updated = [...prev];
+        const currentSlide = { ...updated[activeSlideIndex] };
+        currentSlide.elements = currentSlide.elements.map((el) =>
+          el.id === resizingElement.id ? { ...el, width: newWidth, height: newHeight } : el
+        );
+        updated[activeSlideIndex] = currentSlide;
+        return updated;
+      });
+    };
+
+    const handleResizeUp = () => {
+      if (resizingElement) {
+        setResizingElement(null);
+        triggerAutoSave();
+      }
+    };
+
+    if (resizingElement) {
+      window.addEventListener('mousemove', handleResizeMove);
+      window.addEventListener('mouseup', handleResizeUp);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleResizeMove);
+      window.removeEventListener('mouseup', handleResizeUp);
+    };
+  }, [resizingElement, activeSlideIndex]);
+
+  // 8. Arrow-Key Nudging for Selected Slide Elements
   useEffect(() => {
     if (docType !== 'slides' || !selectedElementId || isPresenting) return;
     const handleArrowNudge = (e) => {
@@ -357,7 +404,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleArrowNudge);
   }, [docType, selectedElementId, activeSlideIndex, isPresenting]);
 
-  // 8. Presentation Keyboard Navigation
+  // 9. Presentation Keyboard Navigation
   useEffect(() => {
     if (!isPresenting) return;
     const handleKey = (e) => {
@@ -1610,6 +1657,21 @@ export default function App() {
                         });
                       };
 
+                      const startResize = (e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setSelectedElementId(el.id);
+                        setResizingElement({
+                          id: el.id,
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          startWidth: el.width,
+                          startHeight: el.height,
+                          x: el.x,
+                          y: el.y
+                        });
+                      };
+
                       return (
                         <div
                           key={el.id}
@@ -1640,6 +1702,15 @@ export default function App() {
                           >
                             <span>⋮⋮ Move</span>
                           </div>
+
+                          {/* Bottom-Right Corner Drag-Resize Handle */}
+                          <div
+                            onMouseDown={startResize}
+                            title="Drag corner to resize"
+                            className={`absolute -bottom-2 -right-2 h-4 w-4 rounded-full border-2 border-white bg-amber-500 shadow cursor-nwse-resize z-10 transition-opacity ${
+                              isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                            }`}
+                          />
 
                           {el.type === 'text' ? (
                             <textarea
